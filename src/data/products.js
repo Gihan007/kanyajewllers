@@ -1768,6 +1768,8 @@ const manuallyRemovedQimatiIds = new Set([
   "bracelet-kada-717", "bracelet-kada-715", "bracelet-kada-714",
 ]);
 const excludedCategories = new Set(["Nose Pin", "Brooch", "Hand Chains", "Waist Chains", "Watches", "Bags", "Hair Accessories", "Indian Jewellery", "Boxes & Displays"]);
+// Hair accessories are not sold here. Some arrive in the supplier feed labelled "Jewellery" (ids hair-jewellery-...).
+const isHairAccessory = (item) => String(item.id).startsWith("hair-");
 const legacyProducts = products.flatMap((product) => {
   if (removedProductIds.has(product.id)) return [];
   // Use KANYA's own product stock data only; entries without available variants display "Sold Out".
@@ -1778,7 +1780,7 @@ const legacyProducts = products.flatMap((product) => {
 
 export const allProducts = [...legacyProducts, ...qimatiCatalog.filter((q) => {
   const variants = qimatiVariants[q.id]?.variants || q.variants || [];
-  return !products.some((p) => p.id === q.id) && !manuallyRemovedQimatiIds.has(q.id) && !excludedCategories.has(q.category) && variants.length > 0 && variants.every((variant) => variant.available);
+  return !products.some((p) => p.id === q.id) && !manuallyRemovedQimatiIds.has(q.id) && !excludedCategories.has(q.category) && !isHairAccessory(q) && variants.length > 0 && variants.every((variant) => variant.available);
 }).map((p) => ({ ...p, fallbackImage: p.image, variants: qimatiVariants[p.id]?.variants || [], options: qimatiVariants[p.id]?.options || [] }))];
 export const getProductById = (id) => allProducts.find((p) => p.id === id);
 
