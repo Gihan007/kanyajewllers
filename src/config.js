@@ -2,6 +2,12 @@
 export const store = {
   name: "KANYÃ",
 
+  // Shown on the Contact page, in the footer and in the FAQ.
+  email: "orders@kanyajewellers.com",
+
+  // Footer social icons. Paste the full profile link (https://...) to show an icon; leave empty to hide it.
+  social: { instagram: "", facebook: "" },
+
   // WhatsApp number that receives every order, digits only with country code (Sri Lanka = 94, drop the leading 0).
   // Example: 0771234567 -> "94771234567". Leave empty and checkout stays closed.
   whatsappNumber: "94716988498",

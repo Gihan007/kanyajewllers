@@ -1,10 +1,11 @@
-﻿import { useEffect, useState } from "react";
+﻿import { useCallback, useEffect, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Menu, Search, ShoppingBag, User, Heart, X, ChevronDown } from "lucide-react";
+import { Menu, Search, ShoppingBag, X, ChevronDown } from "lucide-react";
 import { useCart } from "../context/CartContext";
+import SearchOverlay from "./SearchOverlay";
 
-const menuCategories = ["Rings", "Earrings", "Necklaces", "Bracelets", "Anklets"];
+const menuCategories = ["Necklaces", "Earrings", "Rings", "Bracelets", "Anklets"];
 const brandLetters = "KANY".split("");
 
 const brandStagger = {
@@ -26,11 +27,13 @@ const simpleLinks = [
 export default function Navbar() {
   const [open, setOpen] = useState(false);
   const [shopOpen, setShopOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const { count } = useCart();
   const location = useLocation();
   const isHome = location.pathname === "/";
   const transparent = isHome && !scrolled && !open;
+  const closeSearch = useCallback(() => setSearchOpen(false), []);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -39,9 +42,11 @@ export default function Navbar() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const linkIdle = transparent ? "text-sand/90 hover:text-sand" : "text-pearl/80 hover:text-gold";
-  const linkActive = transparent ? "text-sand" : "text-gold";
-  const iconColor = transparent ? "text-sand/90 hover:text-sand" : "text-pearl/80 hover:text-gold";
+  const linkIdle = transparent ? "text-sand/85 hover:text-sand" : "text-pearl/75 hover:text-gold-deep";
+  const linkActive = transparent ? "text-sand" : "text-gold-deep";
+  const iconColor = transparent ? "text-sand/90 hover:text-sand" : "text-pearl/80 hover:text-gold-deep";
+  const navLink = ({ isActive }) =>
+    `font-sans text-xs uppercase tracking-[0.15em] transition-colors ${isActive ? linkActive : linkIdle}`;
 
   return (
     <header
@@ -56,6 +61,7 @@ export default function Navbar() {
       >
         <Link
           to="/"
+          aria-label="KANYÃ home"
           className={`font-display text-2xl tracking-[0.2em] ${transparent ? "text-sand" : "text-pearl"}`}
         >
           {isHome ? (
@@ -77,103 +83,78 @@ export default function Navbar() {
         </Link>
 
         <div className="hidden items-center gap-8 md:flex">
-          <NavLink
-            to="/"
-            end
-            className={({ isActive }) =>
-              `font-sans text-xs uppercase tracking-[0.15em] transition-colors ${
-                isActive ? linkActive : linkIdle
-              }`
-            }
-          >
+          <NavLink to="/" end className={navLink}>
             Home
           </NavLink>
 
-          <div
-            className="relative"
-            onMouseEnter={() => setShopOpen(true)}
-            onMouseLeave={() => setShopOpen(false)}
-          >
-            <NavLink
-              to="/shop"
-              className={({ isActive }) =>
-                `flex items-center gap-1 font-sans text-xs uppercase tracking-[0.15em] transition-colors ${
-                  isActive ? linkActive : linkIdle
-                }`
-              }
-            >
+          <div className="relative" onMouseEnter={() => setShopOpen(true)} onMouseLeave={() => setShopOpen(false)}>
+            <NavLink to="/shop" className={({ isActive }) => `flex items-center gap-1 ${navLink({ isActive })}`}>
               Shop <ChevronDown size={12} />
             </NavLink>
 
             {shopOpen && (
-              <div className="absolute left-1/2 top-full w-56 -translate-x-1/2 rounded-sm border border-ink/10 bg-panel p-7 shadow-xl">
-                <ul className="space-y-2.5">
-                  {menuCategories.map((c) => (
-                    <li key={c}>
-                      <Link
-                        to={`/shop?category=${c}`}
-                        onClick={() => setShopOpen(false)}
-                        className="text-xs uppercase tracking-[0.15em] text-mist transition-colors hover:text-gold"
-                      >
-                        {c}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-                <Link
-                  to="/shop"
-                  className="underline-grow mt-5 block text-center text-xs uppercase tracking-[0.15em] text-gold"
-                >
-                  View All Jewellery →
-                </Link>
-                <Link to="/shop?source=qimati" onClick={() => setShopOpen(false)} className="mt-3 block text-center text-[10px] uppercase tracking-[0.13em] text-mist hover:text-gold">Browse full imported catalogue</Link>
+              <div className="absolute left-1/2 top-full w-56 -translate-x-1/2 pt-3">
+                <div className="border border-ink/10 bg-panel p-7 shadow-xl">
+                  <ul className="space-y-3">
+                    {menuCategories.map((c) => (
+                      <li key={c}>
+                        <Link
+                          to={`/shop?category=${c}`}
+                          onClick={() => setShopOpen(false)}
+                          className="text-xs uppercase tracking-[0.15em] text-mist transition-colors hover:text-gold-deep"
+                        >
+                          {c}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                  <Link
+                    to="/shop"
+                    onClick={() => setShopOpen(false)}
+                    className="mt-6 block border-t border-ink/10 pt-5 text-xs uppercase tracking-[0.15em] text-pearl transition-colors hover:text-gold-deep"
+                  >
+                    View All Jewellery →
+                  </Link>
+                </div>
               </div>
             )}
           </div>
 
           {simpleLinks.map((l) => (
-            <NavLink
-              key={l.to}
-              to={l.to}
-              className={({ isActive }) =>
-                `font-sans text-xs uppercase tracking-[0.15em] transition-colors ${
-                  isActive ? linkActive : linkIdle
-                }`
-              }
-            >
+            <NavLink key={l.to} to={l.to} className={navLink}>
               {l.label}
             </NavLink>
           ))}
         </div>
 
-        <div className="flex items-center gap-4">
-          <button type="button" aria-label="Search" className={`hidden transition-colors md:block ${iconColor}`}>
-            <Search size={18} />
-          </button>
+        <div className="flex items-center gap-3 md:gap-5">
           <button
             type="button"
-            aria-label="Account (coming soon)"
-            className={`hidden transition-colors md:block ${iconColor}`}
+            aria-label="Search"
+            onClick={() => {
+              setOpen(false);
+              setSearchOpen(true);
+            }}
+            className={`-m-1 p-1 transition-colors ${iconColor}`}
           >
-            <User size={18} />
+            <Search size={19} strokeWidth={1.6} />
           </button>
-          <button
-            type="button"
-            aria-label="Wishlist (coming soon)"
-            className={`hidden transition-colors md:block ${iconColor}`}
-          >
-            <Heart size={18} />
-          </button>
-          <Link to="/cart" aria-label="Cart" className={`relative -m-2 p-2 transition-colors ${iconColor}`}>
-            <ShoppingBag size={19} />
+          <Link to="/cart" aria-label={`Bag, ${count} ${count === 1 ? "item" : "items"}`} className={`relative -m-1 p-1 transition-colors ${iconColor}`}>
+            <ShoppingBag size={19} strokeWidth={1.6} />
             {count > 0 && (
-              <span className="absolute right-0 top-0 flex h-4 w-4 items-center justify-center rounded-full bg-gold text-[10px] font-semibold text-sand">
+              <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-gold-deep px-1 text-[10px] font-semibold text-sand">
                 {count}
               </span>
             )}
           </Link>
-          <button type="button" className={`-mr-2 p-2 md:hidden ${transparent ? "text-sand" : "text-pearl/80"}`} onClick={() => setOpen((v) => !v)} aria-label="Toggle menu" aria-expanded={open}>
-            {open ? <X size={22} /> : <Menu size={22} />}
+          <button
+            type="button"
+            className={`-mr-2 p-2 md:hidden ${transparent ? "text-sand" : "text-pearl/80"}`}
+            onClick={() => setOpen((v) => !v)}
+            aria-label="Toggle menu"
+            aria-expanded={open}
+          >
+            {open ? <X size={22} strokeWidth={1.6} /> : <Menu size={22} strokeWidth={1.6} />}
           </button>
         </div>
       </nav>
@@ -185,7 +166,7 @@ export default function Navbar() {
               to="/"
               end
               onClick={() => setOpen(false)}
-              className={({ isActive }) => `py-3 font-sans text-sm uppercase tracking-[0.15em] ${isActive ? "text-gold" : "text-pearl"}`}
+              className={({ isActive }) => `py-3 font-sans text-sm uppercase tracking-[0.15em] ${isActive ? "text-gold-deep" : "text-pearl"}`}
             >
               Home
             </NavLink>
@@ -193,7 +174,7 @@ export default function Navbar() {
               to="/shop"
               end
               onClick={() => setOpen(false)}
-              className={({ isActive }) => `py-3 font-sans text-sm uppercase tracking-[0.15em] ${isActive ? "text-gold" : "text-pearl"}`}
+              className={({ isActive }) => `py-3 font-sans text-sm uppercase tracking-[0.15em] ${isActive ? "text-gold-deep" : "text-pearl"}`}
             >
               Shop
             </NavLink>
@@ -215,7 +196,7 @@ export default function Navbar() {
                 to={l.to}
                 onClick={() => setOpen(false)}
                 className={({ isActive }) =>
-                  `py-3 font-sans text-sm uppercase tracking-[0.15em] ${isActive ? "text-gold" : "text-pearl"}`
+                  `py-3 font-sans text-sm uppercase tracking-[0.15em] ${isActive ? "text-gold-deep" : "text-pearl"}`
                 }
               >
                 {l.label}
@@ -224,6 +205,8 @@ export default function Navbar() {
           </div>
         </div>
       )}
+
+      {searchOpen && <SearchOverlay onClose={closeSearch} />}
     </header>
   );
 }

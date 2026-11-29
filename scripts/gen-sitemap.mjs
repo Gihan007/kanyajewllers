@@ -13,6 +13,9 @@ const staticUrls = [
   { path: "/build-your-story", priority: "0.5" },
   { path: "/shipping-returns", priority: "0.5" },
   { path: "/care-guide", priority: "0.5" },
+  { path: "/faq", priority: "0.5" },
+  { path: "/privacy", priority: "0.3" },
+  { path: "/terms", priority: "0.3" },
 ];
 
 const categoryUrls = categories

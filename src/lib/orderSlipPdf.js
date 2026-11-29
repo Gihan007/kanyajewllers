@@ -61,7 +61,7 @@ export async function downloadOrderSlipPdf(order) {
   doc.text("K A N Y Ã", pageW / 2, y, { align: "center" });
   y += 6;
   setText(9, "normal", MIST);
-  doc.text("Fine Jewellery", pageW / 2, y, { align: "center" });
+  doc.text("Everyday Jewellery", pageW / 2, y, { align: "center" });
   y += 9;
   setText(15, "bold", OLIVE);
   doc.text("ORDER SLIP", pageW / 2, y, { align: "center" });

@@ -36,21 +36,21 @@ export function ToastProvider({ children }) {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -12 }}
               transition={{ duration: 0.25 }}
-              className="pointer-events-auto flex w-full max-w-sm items-center gap-3 rounded-xl border border-ink/16 bg-panel p-3 shadow-xl"
+              className="pointer-events-auto flex w-full max-w-sm items-center gap-3 border border-ink/10 bg-panel p-3 shadow-xl"
             >
               {toast.image && (
-                <img src={toast.image} alt="" className="h-12 w-12 flex-none rounded-lg object-cover" />
+                <img src={toast.image} alt="" className="h-12 w-12 flex-none object-cover" />
               )}
               <div className="min-w-0 flex-1">
                 <p className="flex items-center gap-1.5 text-sm font-medium text-pearl">
-                  <Check size={14} className="text-gold" /> {toast.title}
+                  <Check size={14} className="text-gold-deep" /> {toast.title}
                 </p>
                 {toast.text && <p className="truncate text-xs text-mist">{toast.text}</p>}
               </div>
               <Link
                 to="/cart"
                 onClick={dismiss}
-                className="flex-none rounded-full bg-ink px-3 py-1.5 text-[11px] uppercase tracking-wider text-sand hover:bg-gold hover:text-ink"
+                className="btn-dark flex-none px-3 py-2 text-[11px] uppercase tracking-[0.15em]"
               >
                 View bag
               </Link>

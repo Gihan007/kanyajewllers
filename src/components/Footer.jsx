@@ -1,89 +1,121 @@
 ﻿import { Link } from "react-router-dom";
 import { Mail } from "lucide-react";
+import { store } from "../config";
+import { FacebookIcon, InstagramIcon, WhatsAppIcon } from "./icons";
 
-function InstagramIcon(props) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" {...props}>
-      <rect x="3" y="3" width="18" height="18" rx="5" />
-      <circle cx="12" cy="12" r="4" />
-      <circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none" />
-    </svg>
-  );
-}
+const year = new Date().getFullYear();
+const whatsappDigits = store.whatsappNumber.replace(/\D/g, "");
+const joinListUrl = whatsappDigits
+  ? `https://wa.me/${whatsappDigits}?text=${encodeURIComponent("Hi KANYÃ, please add me to your new arrivals list.")}`
+  : "";
 
-function FacebookIcon(props) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" {...props}>
-      <path d="M14 9h2V6h-2c-1.66 0-3 1.34-3 3v2H9v3h2v6h3v-6h2.2l.8-3H14V9.5c0-.28.22-.5.5-.5H15" />
-    </svg>
-  );
-}
+const columns = [
+  {
+    title: "Shop",
+    links: [
+      { to: "/shop", label: "All Jewellery" },
+      { to: "/shop?category=Necklaces", label: "Necklaces" },
+      { to: "/shop?category=Earrings", label: "Earrings" },
+      { to: "/shop?category=Rings", label: "Rings" },
+      { to: "/shop?category=Bracelets", label: "Bracelets" },
+      { to: "/shop?category=Anklets", label: "Anklets" },
+    ],
+  },
+  {
+    title: "About",
+    links: [
+      { to: "/about", label: "Our Story" },
+      { to: "/build-your-story", label: "Build Your Story" },
+      { to: "/care-guide", label: "Care Guide" },
+      { to: "/contact", label: "Contact" },
+    ],
+  },
+  {
+    title: "Help",
+    links: [
+      { to: "/shipping-returns", label: "Shipping & Returns" },
+      { to: "/faq", label: "FAQ" },
+      { to: "/privacy", label: "Privacy Policy" },
+      { to: "/terms", label: "Terms of Service" },
+    ],
+  },
+];
+
+const socialLinks = [
+  store.social?.instagram && { href: store.social.instagram, label: "Instagram", Icon: InstagramIcon },
+  store.social?.facebook && { href: store.social.facebook, label: "Facebook", Icon: FacebookIcon },
+].filter(Boolean);
 
 export default function Footer() {
   return (
-    <footer className="border-t border-ink/10 bg-obsidian">
-      <div className="mx-auto grid max-w-7xl gap-10 px-6 py-16 lg:grid-cols-4 lg:px-10">
-        <div>
-          <p className="font-display text-2xl tracking-[0.2em] text-pearl">
-            KANY<span className="text-gradient-gold">Ã</span>
-          </p>
-          <p className="mt-4 max-w-xs text-sm leading-relaxed text-mist">
-            Fine jewellery designed for the modern era — crafted with light, precision, and intent.
-          </p>
-          <div className="mt-6 flex gap-4 text-mist">
-            <a href="#" aria-label="Instagram" className="-m-2 p-2 transition-colors hover:text-gold">
-              <InstagramIcon width={18} height={18} />
+    <footer className="bg-ink text-sand">
+      {joinListUrl && (
+        <div className="border-b border-sand/10">
+          <div className="mx-auto flex max-w-7xl flex-col items-start gap-6 px-6 py-12 sm:flex-row sm:items-center sm:justify-between lg:px-10">
+            <div>
+              <p className="eyebrow text-gold-soft">Stay in the Light</p>
+              <p className="mt-3 font-display text-2xl text-sand sm:text-3xl">Be the first to see new arrivals.</p>
+            </div>
+            <a
+              href={joinListUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex flex-none items-center gap-2.5 border border-sand/50 px-7 py-3.5 text-xs font-medium uppercase tracking-[0.18em] text-sand transition-colors hover:bg-sand hover:text-ink"
+            >
+              <WhatsAppIcon className="h-4 w-4" /> Join on WhatsApp
             </a>
-            <a href="#" aria-label="Facebook" className="-m-2 p-2 transition-colors hover:text-gold">
-              <FacebookIcon width={18} height={18} />
-            </a>
-            <a href="mailto:orders@kanyajewellers.com" aria-label="Email" className="-m-2 p-2 transition-colors hover:text-gold">
-              <Mail size={18} />
+          </div>
+        </div>
+      )}
+
+      <div className="mx-auto grid max-w-7xl grid-cols-2 gap-x-6 gap-y-12 px-6 py-16 lg:grid-cols-[1.4fr_1fr_1fr_1fr] lg:px-10">
+        <div className="col-span-2 lg:col-span-1">
+          <p className="font-display text-2xl tracking-[0.2em] text-sand">
+            KANY<span className="text-gold-soft">Ã</span>
+          </p>
+          <p className="mt-4 max-w-xs text-sm leading-relaxed text-sand/70">
+            Everyday jewellery, designed for the modern era — crafted with light, precision and intent.
+          </p>
+          <div className="mt-6 flex gap-4 text-sand/70">
+            {socialLinks.map(({ href, label, Icon }) => (
+              <a key={label} href={href} target="_blank" rel="noopener noreferrer" aria-label={label} className="-m-2 p-2 transition-colors hover:text-sand">
+                <Icon width={18} height={18} />
+              </a>
+            ))}
+            {joinListUrl && (
+              <a
+                href={`https://wa.me/${whatsappDigits}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="WhatsApp"
+                className="-m-2 p-2 transition-colors hover:text-sand"
+              >
+                <WhatsAppIcon width={18} height={18} />
+              </a>
+            )}
+            <a href={`mailto:${store.email}`} aria-label="Email" className="-m-2 p-2 transition-colors hover:text-sand">
+              <Mail size={18} strokeWidth={1.6} />
             </a>
           </div>
         </div>
 
-        <div>
-          <p className="text-xs uppercase tracking-[0.2em] text-gold">Shop</p>
-          <ul className="mt-4 space-y-3 text-sm text-mist">
-            <li><Link to="/shop" className="inline-block py-1.5 hover:text-pearl">All Jewellery</Link></li>
-            <li><Link to="/shop?category=Rings" className="inline-block py-1.5 hover:text-pearl">Rings</Link></li>
-            <li><Link to="/shop?category=Necklaces" className="inline-block py-1.5 hover:text-pearl">Necklaces</Link></li>
-            <li><Link to="/shop?category=Earrings" className="inline-block py-1.5 hover:text-pearl">Earrings</Link></li>
-          </ul>
-        </div>
-
-        <div>
-          <p className="text-xs uppercase tracking-[0.2em] text-gold">Company</p>
-          <ul className="mt-4 space-y-3 text-sm text-mist">
-            <li><Link to="/build-your-story" className="inline-block py-1.5 hover:text-pearl">Build Your Story</Link></li>
-            <li><Link to="/about" className="inline-block py-1.5 hover:text-pearl">Our Story</Link></li>
-            <li><Link to="/contact" className="inline-block py-1.5 hover:text-pearl">Contact</Link></li>
-            <li><Link to="/shipping-returns" className="inline-block py-1.5 hover:text-pearl">Shipping &amp; Returns</Link></li>
-            <li><Link to="/care-guide" className="inline-block py-1.5 hover:text-pearl">Care Guide</Link></li>
-          </ul>
-        </div>
-
-        <div>
-          <p className="text-xs uppercase tracking-[0.2em] text-gold">Stay in the Light</p>
-          <p className="mt-4 text-sm text-mist">Subscribe for new arrivals and private previews.</p>
-          <form className="mt-4 flex overflow-hidden rounded-full border border-ink/16 bg-panel" onSubmit={(e) => e.preventDefault()}>
-            <input
-              type="email"
-              required
-              placeholder="Your email"
-              className="w-full bg-transparent px-4 py-2.5 text-sm text-pearl placeholder:text-mist/60 focus:outline-none"
-            />
-            <button type="submit" className="btn-dark px-5 text-xs uppercase tracking-wider">
-              Join
-            </button>
-          </form>
-        </div>
+        {columns.map((column) => (
+          <div key={column.title}>
+            <p className="eyebrow text-gold-soft">{column.title}</p>
+            <ul className="mt-5 space-y-2 text-sm text-sand/70">
+              {column.links.map((link) => (
+                <li key={link.to}>
+                  <Link to={link.to} className="inline-block py-1 transition-colors hover:text-sand">
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
       </div>
 
-      <div className="border-t border-ink/10 px-6 py-6 text-center text-xs text-mist/70">
-        © {new Date().getFullYear()} KANYÃ. All rights reserved.
-      </div>
+      <div className="border-t border-sand/10 px-6 py-6 text-center text-xs text-sand/60">© {year} KANYÃ. All rights reserved.</div>
     </footer>
   );
 }

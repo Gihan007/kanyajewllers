@@ -4,6 +4,8 @@ import { MessageCircle, Check, Loader2, X, FileDown } from "lucide-react";
 import { useCart } from "../context/CartContext";
 import { store } from "../config";
 import { downloadOrderSlipPdf } from "../lib/orderSlipPdf";
+import { pageSeo } from "../data/seo";
+import Seo from "../components/Seo";
 
 const waLink = (orderNumber) =>
   `https://wa.me/${store.whatsappNumber.replace(/\D/g, "")}?text=${encodeURIComponent(`Hi, I just paid for order ${orderNumber}.`)}`;
@@ -73,9 +75,10 @@ export default function PaymentReturn() {
 
   return (
     <div className="bg-aurora min-h-[70vh]">
+      <Seo {...pageSeo["/payment-return"]} path="/payment-return" />
       <div className="mx-auto max-w-xl px-6 py-24 text-center">
-        <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-gold/15 text-gold">{view.icon}</span>
-        <h1 className="mt-6 font-display text-4xl text-pearl">{view.title}</h1>
+        <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-gold/15 text-gold-deep">{view.icon}</span>
+        <h1 className="mt-6 font-display text-4xl text-pearl sm:text-5xl">{view.title}</h1>
         <p className="mt-4 text-mist">{view.body}</p>
         {savedOrder && status === "paid" && (
           <button

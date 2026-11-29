@@ -1781,3 +1781,50 @@ export const allProducts = [...legacyProducts, ...qimatiCatalog.filter((q) => {
   return !products.some((p) => p.id === q.id) && !manuallyRemovedQimatiIds.has(q.id) && !excludedCategories.has(q.category) && variants.length > 0 && variants.every((variant) => variant.available);
 }).map((p) => ({ ...p, fallbackImage: p.image, variants: qimatiVariants[p.id]?.variants || [], options: qimatiVariants[p.id]?.options || [] }))];
 export const getProductById = (id) => allProducts.find((p) => p.id === id);
+
+// Shopper-friendly names for the catalogue's material codes.
+const MATERIAL_LABELS = { "316L": "316L surgical steel", "304": "304 stainless steel", Brass: "Brass" };
+export const materialLabel = (product) => MATERIAL_LABELS[product?.material] || product?.material || "";
+
+// Splits a catalogue description into "Label: value" rows for the product page. Lines in any other format stay as notes.
+export function productDetails(product) {
+  const rows = [];
+  const notes = [];
+  for (const raw of String(product?.description || "").split("\n")) {
+    const line = raw.trim().replace(/;$/, "").trim().replace(/\bcolor\b/g, "colour");
+    if (!line) continue;
+    const match = line.match(/^([A-Z][A-Za-z ]{2,24}):\s*(.+)$/);
+    if (match) rows.push({ label: match[1], value: match[2] });
+    else notes.push(line);
+  }
+  // The shared description names stainless steel; brass pieces show their real metal in the material line instead.
+  return { rows: product?.material === "Brass" ? rows.filter((row) => row.label !== "Base Material") : rows, notes };
+}
+
+const normalize = (text) => String(text).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+
+// Each search word must match the start of a word, so "ring" finds rings but not every earring.
+export function searchProducts(list, query) {
+  const terms = normalize(query).split(/[^a-z0-9]+/).filter(Boolean);
+  if (!terms.length) return [];
+  return list.filter((product) => {
+    const text = [product.name, product.category, materialLabel(product), ...(product.options || []).flatMap((o) => o.values || [])].join(" ");
+    const words = normalize(text).split(/[^a-z0-9]+/).filter(Boolean);
+    return terms.every((term) => words.some((word) => word.startsWith(term)));
+  });
+}
+
+// The most expensive pieces in one category.
+export const topByPrice = (list, category, count) =>
+  list.filter((p) => p.category === category).sort((a, b) => b.price - a.price).slice(0, count);
+
+// The catalogue lists each category newest first, so this takes pieces from each category in turn for a mixed "newest" row.
+export function newestAcrossCategories(list, count, { categories: only, exclude = new Set() } = {}) {
+  const queues = new Map((only || [...new Set(list.map((p) => p.category))]).map((c) => [c, []]));
+  for (const product of list) if (!exclude.has(product.id)) queues.get(product.category)?.push(product);
+  const picked = [];
+  while (picked.length < count && [...queues.values()].some((queue) => queue.length)) {
+    for (const queue of queues.values()) if (queue.length && picked.length < count) picked.push(queue.shift());
+  }
+  return picked;
+}

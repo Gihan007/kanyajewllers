@@ -1,11 +1,9 @@
 import { Helmet } from "react-helmet-async";
-
-const SITE_URL = "https://kanyajewellers.com";
-const DEFAULT_IMAGE = `${SITE_URL}/photos/about-rope.jpg`;
+import { SITE_URL, DEFAULT_IMAGE } from "../data/seo";
 
 export default function Seo({ title, description, path = "/", image, type = "website", jsonLd, noindex = false }) {
   const url = `${SITE_URL}${path}`;
-  const img = image || DEFAULT_IMAGE;
+  const img = image ? (/^https?:\/\//.test(image) ? image : `${SITE_URL}${image}`) : DEFAULT_IMAGE;
 
   return (
     <Helmet prioritizeSeoTags>

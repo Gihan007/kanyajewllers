@@ -1,5 +1,5 @@
 import { useLayoutEffect } from "react";
-import { Route, Routes, useLocation } from "react-router-dom";
+import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
@@ -16,6 +16,7 @@ import BuildYourStory from "./pages/BuildYourStory";
 import Policies from "./pages/Policies";
 import ShippingReturns from "./pages/ShippingReturns";
 import CareGuide from "./pages/CareGuide";
+import NotFound from "./pages/NotFound";
 
 // Every new page opens at the top instead of keeping the previous page's scroll position.
 function ScrollToTop() {
@@ -32,7 +33,7 @@ const organizationJsonLd = {
   name: "KANYÃ",
   url: "https://kanyajewellers.com",
   logo: "https://kanyajewellers.com/favicon.svg",
-  description: "KANYÃ sells waterproof, tarnish-free surgical-grade stainless steel jewellery online in Sri Lanka — rings, necklaces, earrings, bracelets and anklets delivered island-wide.",
+  description: "KANYÃ sells water-resistant, tarnish-free surgical-grade stainless steel jewellery online in Sri Lanka — rings, necklaces, earrings, bracelets and anklets delivered island-wide.",
   areaServed: { "@type": "Country", name: "Sri Lanka" },
   address: { "@type": "PostalAddress", addressCountry: "LK" },
 };
@@ -49,7 +50,7 @@ export default function App() {
       <ScrollToTop />
       <a
         href="#main"
-        className="sr-only z-[80] rounded bg-ink px-4 py-2 text-sand focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
+        className="sr-only z-[80] bg-ink px-4 py-2 text-sand focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
       >
         Skip to content
       </a>
@@ -67,11 +68,16 @@ export default function App() {
           <Route path="/build-your-story" element={<BuildYourStory />} />
           <Route path="/shipping-returns" element={<ShippingReturns />} />
           <Route path="/care-guide" element={<CareGuide />} />
-          <Route path="/pages/faq" element={<Policies />} />
-          <Route path="/policies/shipping-policy" element={<Policies />} />
-          <Route path="/policies/refund-policy" element={<Policies />} />
-          <Route path="/policies/privacy-policy" element={<Policies />} />
-          <Route path="/policies/terms-of-service" element={<Policies />} />
+          <Route path="/faq" element={<Policies page="faq" />} />
+          <Route path="/privacy" element={<Policies page="privacy" />} />
+          <Route path="/terms" element={<Policies page="terms" />} />
+          {/* Addresses from an earlier version of the site */}
+          <Route path="/pages/faq" element={<Navigate to="/faq" replace />} />
+          <Route path="/policies/shipping-policy" element={<Navigate to="/shipping-returns" replace />} />
+          <Route path="/policies/refund-policy" element={<Navigate to="/shipping-returns" replace />} />
+          <Route path="/policies/privacy-policy" element={<Navigate to="/privacy" replace />} />
+          <Route path="/policies/terms-of-service" element={<Navigate to="/terms" replace />} />
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
       <Footer />

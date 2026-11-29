@@ -27,10 +27,9 @@ jobs:
 
       - run: npm ci
       - run: npm run lint
+      # The build also writes one HTML file per page (dist/shop.html, dist/product/<id>.html, ...) and dist/404.html,
+      # so every real page is served with status 200 and unknown addresses get the app's "page not found" view.
       - run: npm run build
-
-      # GitHub Pages serves 404.html for unknown paths; the SPA then handles /shop, /product/... itself
-      - run: cp dist/index.html dist/404.html
 
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

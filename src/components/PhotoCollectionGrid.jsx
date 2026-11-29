@@ -29,7 +29,7 @@ export default function PhotoCollectionGrid() {
             <div className="absolute inset-0 bg-gradient-to-t from-ink/70 via-ink/10 to-transparent transition-opacity duration-500 group-hover:from-ink/80" />
             <div className="absolute inset-x-0 bottom-8 flex translate-y-3 flex-col items-center text-center transition-transform duration-500 group-hover:translate-y-0">
               <h3 className="px-6 font-display text-2xl text-sand">{tile.title}</h3>
-              <span className="btn-outline-light mt-4 px-6 py-2 text-xs uppercase tracking-wider">{tile.cta}</span>
+              <span className="btn-outline-light mt-4 px-6 py-2.5 text-xs font-medium uppercase tracking-[0.18em]">{tile.cta}</span>
             </div>
           </Link>
         </motion.div>

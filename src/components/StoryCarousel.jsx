@@ -1,8 +1,11 @@
 import { useRef } from "react";
-import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import { products, formatPrice } from "../data/products";
+import ProductCard from "./ProductCard";
+import { allProducts, newestAcrossCategories } from "../data/products";
+
+// Pieces that layer and stack well, taken from what is in stock today.
+const layeringPieces = newestAcrossCategories(allProducts, 12, { categories: ["Necklaces", "Rings", "Bracelets"] });
 
 export default function StoryCarousel() {
   const trackRef = useRef(null);
@@ -10,6 +13,8 @@ export default function StoryCarousel() {
   const scrollBy = (dir) => {
     trackRef.current?.scrollBy({ left: dir * 340, behavior: "smooth" });
   };
+
+  if (layeringPieces.length === 0) return null;
 
   return (
     <section className="mx-auto max-w-7xl px-6 py-20 lg:px-10">
@@ -21,54 +26,37 @@ export default function StoryCarousel() {
         transition={{ duration: 0.5 }}
       >
         <div>
-          <p className="text-xs uppercase tracking-[0.2em] text-gold">Personalize</p>
-          <h2 className="mt-2 font-display text-4xl text-pearl">Build Your Story</h2>
-          <p className="mt-2 max-w-md text-sm text-mist">
-            Layer pieces, mix metals, and add initials or birthstones to make it unmistakably yours.
+          <p className="eyebrow text-gold-deep">Layer &amp; Stack</p>
+          <h2 className="mt-3 font-display text-4xl text-pearl">Start Your Stack</h2>
+          <p className="mt-3 max-w-md text-sm leading-relaxed text-mist">
+            Begin with one chain or ring, then layer lengths and mix textures until the look feels like yours.
           </p>
         </div>
         <div className="flex gap-3">
           <button
+            type="button"
             onClick={() => scrollBy(-1)}
             aria-label="Scroll left"
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-ink/16 text-mist transition-colors hover:border-gold hover:text-gold"
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-ink/20 text-mist transition-colors hover:border-gold-deep hover:text-gold-deep"
           >
             <ArrowLeft size={16} />
           </button>
           <button
+            type="button"
             onClick={() => scrollBy(1)}
             aria-label="Scroll right"
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-ink/16 text-mist transition-colors hover:border-gold hover:text-gold"
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-ink/20 text-mist transition-colors hover:border-gold-deep hover:text-gold-deep"
           >
             <ArrowRight size={16} />
           </button>
         </div>
       </motion.div>
 
-      <div
-        ref={trackRef}
-        className="flex gap-5 overflow-x-auto pb-4 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-      >
-        {products.map((p) => (
-          <Link
-            key={p.id}
-            to={`/product/${p.id}`}
-            className="card-hover group w-64 flex-shrink-0 overflow-hidden rounded-2xl border border-ink/14 bg-panel"
-          >
-            <div className="aspect-[4/5] overflow-hidden">
-              <img
-                src={p.image}
-                alt={p.name}
-                loading="lazy"
-                className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
-              />
-            </div>
-            <div className="p-4">
-              <p className="text-[11px] uppercase tracking-[0.2em] text-gold/80">{p.category}</p>
-              <h3 className="mt-1 font-display text-lg text-pearl">{p.name}</h3>
-              <p className="mt-1 text-sm text-mist">From {formatPrice(p.price)}</p>
-            </div>
-          </Link>
+      <div ref={trackRef} className="no-scrollbar flex snap-x gap-5 overflow-x-auto pb-4">
+        {layeringPieces.map((p) => (
+          <div key={p.id} className="w-56 flex-shrink-0 snap-start sm:w-64">
+            <ProductCard product={p} />
+          </div>
         ))}
       </div>
     </section>

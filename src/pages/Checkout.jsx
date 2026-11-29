@@ -5,9 +5,14 @@ import { useCart } from "../context/CartContext";
 import { formatPrice, getProductById } from "../data/products";
 import { store, ordersOpen, paymentMethods } from "../config";
 import { downloadOrderSlipPdf } from "../lib/orderSlipPdf";
+import { pageSeo } from "../data/seo";
+import Seo from "../components/Seo";
 
 const inputClass =
-  "w-full rounded-lg border border-ink/16 bg-panel px-4 py-3 text-sm text-pearl placeholder:text-mist/50 outline-none focus:border-gold";
+  "w-full border border-ink/15 bg-panel px-4 py-3 text-sm text-pearl placeholder:text-mist/60 outline-none transition-colors focus:border-gold-deep";
+
+// Only payment methods that work today are offered.
+const availableMethods = paymentMethods.filter((m) => m.enabled);
 
 const LAST_ORDER_KEY = "kanya-last-order";
 
@@ -110,25 +115,26 @@ function Confirmation({ order }) {
   };
   return (
     <div className="bg-aurora min-h-[70vh]">
+      <Seo {...pageSeo["/checkout"]} path="/checkout" />
       <div className="mx-auto max-w-2xl px-6 py-20 text-center lg:px-10">
-        <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-gold/15 text-gold">
+        <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-gold/15 text-gold-deep">
           <Check size={28} />
         </span>
-        <h1 className="mt-6 font-display text-4xl text-pearl">Thank you, {order.customer.name.split(" ")[0]}</h1>
+        <h1 className="mt-6 font-display text-4xl text-pearl sm:text-5xl">Thank you, {order.customer.name.split(" ")[0]}</h1>
         <p className="mt-3 text-mist">
           Your order <span className="font-medium text-pearl">{order.orderNumber}</span> has been recorded.
         </p>
 
-        <div className="mt-8 rounded-2xl border border-ink/16 bg-panel p-6 text-left">
+        <div className="mt-8 border border-ink/10 bg-panel p-6 text-left">
           <p className="text-sm text-pearl">
-            <span className="text-gold">Next step:</span> tap the button below and press <strong>Send</strong> in
+            <span className="text-gold-deep">Next step:</span> tap the button below and press <strong>Send</strong> in
             WhatsApp so we can confirm your order. If WhatsApp did not open on its own, use the button.
           </p>
           <a
             href={whatsappUrl(order)}
             target="_blank"
             rel="noreferrer"
-            className="btn-dark mt-5 flex w-full items-center justify-center gap-2 py-3.5 text-sm uppercase tracking-wider"
+            className="btn-dark mt-5 flex w-full items-center justify-center gap-2 py-4 text-xs font-medium uppercase tracking-[0.18em]"
           >
             <MessageCircle size={18} /> Send order on WhatsApp
           </a>
@@ -136,15 +142,15 @@ function Confirmation({ order }) {
             type="button"
             onClick={downloadPdf}
             disabled={pdfBusy}
-            className="btn-outline-dark mt-3 flex w-full items-center justify-center gap-2 py-3.5 text-sm uppercase tracking-wider disabled:opacity-60"
+            className="btn-outline-dark mt-3 flex w-full items-center justify-center gap-2 py-4 text-xs font-medium uppercase tracking-[0.18em] disabled:opacity-60"
           >
             <FileDown size={18} /> {pdfBusy ? "Preparing PDF…" : "Download order slip (PDF)"}
           </button>
         </div>
 
         {bank && (
-          <div className="mt-6 rounded-2xl border border-ink/16 bg-panel p-6 text-left">
-            <h2 className="text-xs uppercase tracking-[0.2em] text-gold">Pay by bank transfer</h2>
+          <div className="mt-6 border border-ink/10 bg-panel p-6 text-left">
+            <h2 className="eyebrow text-gold-deep">Pay by bank transfer</h2>
             <p className="mt-3 text-sm text-mist">
               Please transfer <span className="text-pearl">{formatPrice(order.total)}</span> and send us the payment
               slip on WhatsApp. Use <span className="text-pearl">{order.orderNumber}</span> as the reference. We
@@ -178,7 +184,7 @@ function Confirmation({ order }) {
 export default function Checkout() {
   const { items, clearCart } = useCart();
   const [form, setForm] = useState({ name: "", phone: "", email: "", address: "", city: "", postalCode: "", notes: "", website: "" });
-  const [payment, setPayment] = useState(paymentMethods.find((m) => m.enabled)?.key ?? "Bank transfer");
+  const [payment, setPayment] = useState(availableMethods[0]?.key ?? "Bank transfer");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [placed, setPlaced] = useState(() => {
@@ -267,9 +273,10 @@ export default function Checkout() {
   if (items.length === 0) {
     return (
       <div className="bg-aurora flex min-h-[70vh] flex-col items-center justify-center px-6 text-center">
-        <h1 className="font-display text-4xl text-pearl">Nothing to check out</h1>
+        <Seo {...pageSeo["/checkout"]} path="/checkout" />
+        <h1 className="font-display text-4xl text-pearl sm:text-5xl">Nothing to check out</h1>
         <p className="mt-3 text-mist">Your bag is empty.</p>
-        <Link to="/shop" className="btn-dark mt-8 inline-block px-7 py-3.5 text-sm uppercase tracking-wider">
+        <Link to="/shop" className="btn-dark mt-9 inline-block px-9 py-3.5 text-xs font-medium uppercase tracking-[0.18em]">
           Shop Now
         </Link>
       </div>
@@ -278,18 +285,19 @@ export default function Checkout() {
 
   return (
     <div className="bg-aurora min-h-screen">
+      <Seo {...pageSeo["/checkout"]} path="/checkout" />
       <div className="mx-auto grid max-w-6xl gap-12 px-6 py-16 lg:grid-cols-5 lg:px-10">
         <form onSubmit={handleSubmit} className="space-y-10 lg:col-span-3">
-          <h1 className="font-display text-4xl text-pearl">Checkout</h1>
+          <h1 className="font-display text-4xl text-pearl sm:text-5xl">Checkout</h1>
 
           {!ordersOpen && (
-            <p className="rounded-lg border border-gold/40 bg-gold/10 px-4 py-3 text-sm text-pearl">
+            <p className="border border-gold/40 bg-gold/10 px-4 py-3 text-sm text-pearl">
               Online ordering is opening soon. Please check back shortly.
             </p>
           )}
 
           <section>
-            <h2 className="mb-4 text-xs uppercase tracking-[0.2em] text-gold">Your details</h2>
+            <h2 className="eyebrow mb-4 text-gold-deep">Your details</h2>
             <div className="grid gap-4 sm:grid-cols-2">
               <input required placeholder="Full name" autoComplete="name" value={form.name} onChange={set("name")} className={`sm:col-span-2 ${inputClass}`} />
               <input
@@ -316,7 +324,7 @@ export default function Checkout() {
           </section>
 
           <section>
-            <h2 className="mb-4 text-xs uppercase tracking-[0.2em] text-gold">Delivery address</h2>
+            <h2 className="eyebrow mb-4 text-gold-deep">Delivery address</h2>
             <div className="grid gap-4 sm:grid-cols-2">
               <input required placeholder="Address" autoComplete="street-address" value={form.address} onChange={set("address")} className={`sm:col-span-2 ${inputClass}`} />
               <input required placeholder="City" autoComplete="address-level2" value={form.city} onChange={set("city")} className={inputClass} />
@@ -335,40 +343,39 @@ export default function Checkout() {
           </section>
 
           <section>
-            <h2 className="mb-4 flex items-center gap-2 text-xs uppercase tracking-[0.2em] text-gold">
-              <Lock size={14} /> Payment
+            <h2 className="eyebrow mb-4 flex items-center gap-2 text-gold-deep">
+              <Lock size={13} /> Payment
             </h2>
             <div className="space-y-3">
-              {paymentMethods.map((m) => (
+              {availableMethods.map((m) => (
                 <label
                   key={m.key}
-                  className={`flex items-start gap-3 rounded-xl border p-4 ${m.enabled ? "cursor-pointer" : "opacity-50"} ${
-                    payment === m.key ? "border-gold bg-gold/5" : "border-ink/16"
+                  className={`flex cursor-pointer items-start gap-3 border p-4 transition-colors ${
+                    payment === m.key ? "border-gold-deep bg-gold/5" : "border-ink/15 bg-panel"
                   }`}
                 >
                   <input
                     type="radio"
                     name="payment"
-                    disabled={!m.enabled}
                     checked={payment === m.key}
                     onChange={() => setPayment(m.key)}
-                    className="mt-1 accent-[var(--color-gold)]"
+                    className="mt-1 accent-[var(--color-gold-deep)]"
                   />
                   <span>
                     <span className="block text-sm text-pearl">{m.title}</span>
-                    <span className="block text-xs text-mist">{m.enabled ? m.note : "Coming soon"}</span>
+                    <span className="mt-0.5 block text-xs leading-relaxed text-mist">{m.note}</span>
                   </span>
                 </label>
               ))}
             </div>
           </section>
 
-          {error && <p className="rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
+          {error && <p className="border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
 
           <button
             type="submit"
             disabled={submitting || !ordersOpen}
-            className="btn-dark w-full py-4 text-sm uppercase tracking-wider disabled:opacity-60"
+            className="btn-dark w-full py-4 text-xs font-medium uppercase tracking-[0.18em] disabled:opacity-60"
           >
             {submitting ? "Placing Order…" : `Place Order — ${formatPrice(total)}`}
           </button>
@@ -379,12 +386,12 @@ export default function Checkout() {
           </p>
         </form>
 
-        <aside className="glass h-fit rounded-2xl border border-ink/16 p-6 lg:col-span-2">
+        <aside className="h-fit border border-ink/10 bg-panel p-6 lg:sticky lg:top-28 lg:col-span-2">
           <h2 className="font-display text-2xl text-pearl">Order Summary</h2>
           <div className="mt-6 space-y-4">
             {lines.map((item) => (
               <div key={item.cartKey || item.id} className="flex items-center gap-4">
-                <img src={item.image} alt={item.name} className="h-16 w-16 rounded-lg object-cover" />
+                <img src={item.image} alt={item.name} className="h-16 w-14 bg-cream object-cover" />
                 <div className="flex-1">
                   <p className="text-sm text-pearl">{item.name}</p>
                   <p className="text-xs text-mist">{item.variantTitle && item.variantTitle !== "Default Title" ? `${item.variantTitle} · ` : ""}Qty {item.qty}</p>
@@ -394,7 +401,7 @@ export default function Checkout() {
             ))}
           </div>
 
-          <div className="mt-6 space-y-2 border-t border-ink/16 pt-4 text-sm">
+          <div className="mt-6 space-y-2 border-t border-ink/10 pt-4 text-sm">
             <div className="flex justify-between text-mist">
               <span>Subtotal</span>
               <span className="text-pearl">{formatPrice(subtotal)}</span>
