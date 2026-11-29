@@ -7,7 +7,7 @@
     "dev": "vite",
     "prebuild": "node scripts/gen-prices.mjs && node scripts/gen-sitemap.mjs",
     "build": "vite build",
-    "postbuild": "node scripts/gen-route-pages.mjs",
+    "postbuild": "node scripts/gen-route-pages.mjs && node scripts/remove-private-files.mjs",
     "lint": "oxlint",
     "preview": "vite preview"
   },
