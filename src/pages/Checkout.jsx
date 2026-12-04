@@ -212,8 +212,12 @@ export default function Checkout() {
     setError("");
     setSubmitting(true);
 
+    // Open the tab during the user gesture so browsers do not block the WhatsApp handoff.
+    const whatsappTab = payment === "Online card payment" ? null : window.open("about:blank", "_blank");
+
     if (form.website) {
       // hidden field filled in: a bot, pretend success
+      whatsappTab?.close();
       clearCart();
       setSubmitting(false);
       return;
@@ -249,6 +253,7 @@ export default function Checkout() {
         }
         submitToPayHere(order, data); // leaves the site; the cart stays until the customer comes back paid
       } catch {
+        whatsappTab?.close();
         setError("We could not start the card payment. Please try again, or choose bank transfer.");
         setSubmitting(false);
       }
@@ -256,7 +261,9 @@ export default function Checkout() {
     }
 
     sendToSheet(order);
-    window.open(whatsappUrl(order), "_blank");
+    if (whatsappTab) {
+      whatsappTab.location.href = whatsappUrl(order);
+    }
     try {
       sessionStorage.setItem(LAST_ORDER_KEY, JSON.stringify(order));
     } catch {
