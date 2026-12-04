@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Lock, MessageCircle, Check, FileDown } from "lucide-react";
+import { Lock, Check, FileDown } from "lucide-react";
 import { useCart } from "../context/CartContext";
 import { formatPrice, getProductById } from "../data/products";
 import { store, ordersOpen, paymentMethods } from "../config";
@@ -21,26 +21,6 @@ const makeOrderNumber = () => {
   const pad = (n) => String(n).padStart(2, "0");
   const rand = Math.random().toString(36).slice(2, 6).toUpperCase();
   return `KJ-${String(d.getFullYear()).slice(2)}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${rand}`;
-};
-
-const whatsappUrl = (order) => {
-  const lines = [
-    `*New order ${order.orderNumber}*`,
-    `Name: ${order.customer.name}`,
-    `Phone: ${order.customer.phone}`,
-    ...(order.customer.email ? [`Email: ${order.customer.email}`] : []),
-    `Address: ${order.customer.address}, ${order.customer.city}${order.customer.postalCode ? " " + order.customer.postalCode : ""}`,
-    `Payment: ${order.payment}`,
-    "",
-    "Items:",
-    ...order.items.map((i) => `${i.qty} x ${i.name}${i.variantTitle ? ` (${i.variantTitle})` : ""} - ${formatPrice(i.lineTotal)}`),
-    "",
-    `Subtotal: ${formatPrice(order.subtotal)}`,
-    `Shipping: ${order.shipping === 0 ? "Free" : formatPrice(order.shipping)}`,
-    `*Total: ${formatPrice(order.total)}*`,
-    ...(order.customer.notes ? [`Notes: ${order.customer.notes}`] : []),
-  ];
-  return `https://wa.me/${store.whatsappNumber.replace(/\D/g, "")}?text=${encodeURIComponent(lines.join("\n"))}`;
 };
 
 function sendToSheet(order) {
@@ -126,18 +106,7 @@ function Confirmation({ order }) {
         </p>
 
         <div className="mt-8 border border-ink/10 bg-panel p-6 text-left">
-          <p className="text-sm text-pearl">
-            <span className="text-gold-deep">Next step:</span> tap the button below and press <strong>Send</strong> in
-            WhatsApp so we can confirm your order. If WhatsApp did not open on its own, use the button.
-          </p>
-          <a
-            href={whatsappUrl(order)}
-            target="_blank"
-            rel="noreferrer"
-            className="btn-dark mt-5 flex w-full items-center justify-center gap-2 py-4 text-xs font-medium uppercase tracking-[0.18em]"
-          >
-            <MessageCircle size={18} /> Send order on WhatsApp
-          </a>
+          <p className="text-sm text-pearl">Your order has been recorded. We will contact you to confirm the details.</p>
           <button
             type="button"
             onClick={downloadPdf}
