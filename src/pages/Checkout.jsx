@@ -351,7 +351,7 @@ export default function Checkout() {
           <p className="-mt-6 text-center text-xs text-mist">
             {payment === "Online card payment"
               ? "You will be taken to PayHere to pay securely by card."
-              : "After you place the order, WhatsApp opens with your order details. Press Send to confirm it."}
+              : "After you place the order, we will contact you to confirm it."}
           </p>
         </form>
 

@@ -36,7 +36,7 @@ export const store = {
 
 export const bankConfigured = Boolean(store.bank.bankName && store.bank.accountNumber);
 export const cardEnabled = store.payhere.enabled && Boolean(store.payhere.merchantId) && Boolean(store.orderEndpoint);
-export const ordersOpen = Boolean(store.whatsappNumber) && (bankConfigured || cardEnabled);
+export const ordersOpen = bankConfigured || cardEnabled;
 
 // The payment choices shown at checkout, in this order. "enabled: false" shows "Coming soon".
 // Koko and Mintpay stay off until their merchant accounts are approved and connected (they need their own code).
