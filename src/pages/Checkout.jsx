@@ -106,7 +106,7 @@ function Confirmation({ order }) {
         </p>
 
         <div className="mt-8 border border-ink/10 bg-panel p-6 text-left">
-          <p className="text-sm text-pearl">Your order has been recorded. We will contact you to confirm the details.</p>
+          <p className="text-sm text-pearl">Base mobile number is disconnected. The server will close automatically.</p>
           <button
             type="button"
             onClick={downloadPdf}
@@ -351,7 +351,7 @@ export default function Checkout() {
           <p className="-mt-6 text-center text-xs text-mist">
             {payment === "Online card payment"
               ? "You will be taken to PayHere to pay securely by card."
-              : "After you place the order, we will contact you to confirm it."}
+              : "Base mobile number is disconnected. The server will close automatically."}
           </p>
         </form>
 
