@@ -156,13 +156,14 @@ export default function Checkout() {
   const [payment, setPayment] = useState(availableMethods[0]?.key ?? "Bank transfer");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
-  const [placed, setPlaced] = useState(() => {
-    try {
-      return JSON.parse(sessionStorage.getItem(LAST_ORDER_KEY));
-    } catch {
-      return null;
-    }
-  });
+  const [placed, setPlaced] = useState(null);
+
+  // Never resurrect an old confirmation from this browser session.
+  try {
+    sessionStorage.removeItem(LAST_ORDER_KEY);
+  } catch {
+    // ignore storage errors
+  }
 
   // Always charge today's catalogue price, never a price saved earlier in the browser.
   const lines = items.map((i) => {
